@@ -1,0 +1,148 @@
+note SPDX-License-Identifier: Apache-2.0
+note Pure seeded OM-2 Omegese Wire Bridge for omega-refinery -> Omega Droids Science Council.
+note Emits and verifies non-English 24-byte OMKP v2 binary wire frames + T-002 Trinary wake lines.
+note Droid role bitmask:
+note   1 = sci_math      (Track 1 4x4 matmul rank < 49, Track 2 PQ crypto 3329 / 8380417)
+note   2 = sci_physics   (Track 4 4D Yang-Mills INV-4 pole-free observables)
+note   4 = sci_verify    (512-bit exact filter + Lean 4 RefinerySeal axiom gate)
+note   8 = refinery_math (OLLMSP02 W4 crystallized refinery specialist strand)
+note Zero English inside droid-to-droid frames. Zero C, zero gcc, zero TinyStories.
+
+om2
+
+text t_hdr "T-002|OMKP2|selftest\n"
+text t_ok "T-002|OMKP2|pos=4|neg=1|status=+1\n"
+text t_bad "T-002|OMKP2|status=-1\n"
+
+fn put_u32_le buf edit uchar 24 off ulong v uint to void
+  put buf off (uchar (and v uint 255))
+  put buf (add off ulong 1) (uchar (and (shr v uint 8) uint 255))
+  put buf (add off ulong 2) (uchar (and (shr v uint 16) uint 255))
+  put buf (add off ulong 3) (uchar (and (shr v uint 24) uint 255))
+  ret
+end
+
+fn get_u32_le buf view uchar 24 off ulong to uint
+  b0 = uint (get buf off)
+  b1 = shl (uint (get buf (add off ulong 1))) uint 8
+  b2 = shl (uint (get buf (add off ulong 2))) uint 16
+  b3 = shl (uint (get buf (add off ulong 3))) uint 24
+  ret or (or b0 b1) (or b2 b3)
+end
+
+note FNV-1a 32-bit integrity tag over bytes [0..19] of the 24-byte OMKP v2 wire frame.
+fn omkp_tag20 buf view uchar 24 to uint
+  h = uint 0x811c9dc5
+  for i ulong 20
+    h = xor h (uint (get buf i))
+    h = mul h uint 0x01000193
+  end
+  ret h
+end
+
+note Route refinery track_id (1..4) to Omega Droid Science Council role mask.
+fn track_droid_mask track_id uint to uint
+  if eq track_id uint 1
+    note Track 1 (4x4 matmul): sci_math (1) | sci_verify (4) | refinery_math (8) = 13
+    ret uint 13
+  end
+  if eq track_id uint 2
+    note Track 2 (NIST PQ 3329/8380417): sci_math (1) | sci_verify (4) | refinery_math (8) = 13
+    ret uint 13
+  end
+  if eq track_id uint 3
+    note Track 3 (4-byte carry opt): sci_verify (4) | refinery_math (8) = 12
+    ret uint 12
+  end
+  note Track 4 (4D Yang-Mills INV-4): sci_physics (2) | sci_verify (4) | refinery_math (8) = 14
+  ret uint 14
+end
+
+note Encode a 24-byte OMKP v2 binary wire frame:
+note   [0..3]   magic   = 0x504b4d4f ("OMKP")
+note   [4..7]   header  = (ver=2) | (track_id << 8) | (droid_mask << 16) | ((trit+1) << 24)
+note   [8..11]  metric_a (e.g. rank=49, q=3329, bytes=4, margin=50000)
+note   [12..15] metric_b (e.g. errors=0)
+note   [16..19] lean_theorems (11)
+note   [20..23] fnv32 integrity tag over [0..19]
+fn omkp_encode frame edit uchar 24 track_id uint trit uint metric_a uint metric_b uint to void
+  mask = track_droid_mask track_id
+  hdr = or uint 2 (or (shl track_id uint 8) (or (shl mask uint 16) (shl trit uint 24)))
+  put_u32_le frame ulong 0 uint 0x504b4d4f
+  put_u32_le frame ulong 4 hdr
+  put_u32_le frame ulong 8 metric_a
+  put_u32_le frame ulong 12 metric_b
+  put_u32_le frame ulong 16 uint 11
+  tag = omkp_tag20 view frame
+  put_u32_le frame ulong 20 tag
+  ret
+end
+
+note Verify 24-byte OMKP v2 frame: checks magic, version=2, non-zero droid_mask, and FNV-1a tag.
+note Returns 0 on valid frame, negative error code on tamper/malformed frame.
+fn omkp_verify frame view uchar 24 to int
+  magic = get_u32_le frame ulong 0
+  if ne magic uint 0x504b4d4f
+    ret -1
+  end
+  hdr = get_u32_le frame ulong 4
+  if ne (and hdr uint 255) uint 2
+    ret -2
+  end
+  mask = and (shr hdr uint 16) uint 255
+  if eq mask uint 0
+    ret -3
+  end
+  want = omkp_tag20 frame
+  got = get_u32_le frame ulong 20
+  if ne want got
+    ret -4
+  end
+  ret 0
+end
+
+fn write_txt buf view uchar * n ulong to void
+  w = write int 1 buf ulong 0 n
+  if lt w long 0
+    ret
+  end
+  ret
+end
+
+fn main to int
+  frame = new uchar 24 uchar 0
+  write_txt view t_hdr (len t_hdr)
+  bad = int 0
+
+  note Positive controls: encode + verify all 4 refinery tracks (trit=2 encodes +1 PASS)
+  omkp_encode frame uint 1 uint 2 uint 49 uint 0
+  if ne (omkp_verify view frame) int 0
+    bad = add bad int 1
+  end
+  omkp_encode frame uint 2 uint 2 uint 3329 uint 0
+  if ne (omkp_verify view frame) int 0
+    bad = add bad int 1
+  end
+  omkp_encode frame uint 3 uint 2 uint 4 uint 0
+  if ne (omkp_verify view frame) int 0
+    bad = add bad int 1
+  end
+  omkp_encode frame uint 4 uint 2 uint 50000 uint 0
+  if ne (omkp_verify view frame) int 0
+    bad = add bad int 1
+  end
+
+  note Negative control: flip 1 bit in frame[8] and assert verifier rejects with rc=-4
+  b8 = get frame ulong 8
+  put frame ulong 8 (xor b8 uchar 1)
+  if ne (omkp_verify view frame) int -4
+    bad = add bad int 1
+  end
+
+  if eq bad int 0
+    write_txt view t_ok (len t_ok)
+    ret 0
+  end
+  write_txt view t_bad (len t_bad)
+  ret 1
+end
