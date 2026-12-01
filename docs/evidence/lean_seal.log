@@ -19,3 +19,13 @@
 'RefinerySeal.delsarte_kissing_duality_bound' depends on axioms: [propext, Quot.sound]
 'RefinerySeal.delsarte_d2_poly_nonpos' depends on axioms: [propext, Quot.sound]
 'RefinerySeal.delsarte_fake_bound_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ym_w2_coeff_bound_exact' does not depend on any axioms
+'RefinerySeal.ym_5d_collar_dominates_1d' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ym_1d_projection_unsound_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ns_axisym_cylindrical_flux_conserves' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ns_clm_self_similar_exact' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ns_clm_wrong_exponent_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.lrat_hint_chain_and_mcsp_bound' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.lrat_bad_hint_refuted' does not depend on any axioms
+'RefinerySeal.delsarte_e8_and_leech24_kissing' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.delsarte_e8_fake_239_refuted' depends on axioms: [propext, Quot.sound]
