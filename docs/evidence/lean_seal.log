@@ -9,3 +9,13 @@
 'RefinerySeal.mldsa_8380417_shift_add_congruent' depends on axioms: [propext]
 'RefinerySeal.carry_opt_step_conserves' depends on axioms: [propext, Quot.sound]
 'RefinerySeal.ym_inv4_pole_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RefinerySeal.audusse_lake_at_rest_exact' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.naive_dry_pillar_kick_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.conservative_flux_telescopes_4' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ym_contiguous_cover_contractive' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ym_gapped_cover_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.rup_step_preserves_unsat' does not depend on any axioms
+'RefinerySeal.forged_rup_step_refuted' does not depend on any axioms
+'RefinerySeal.delsarte_kissing_duality_bound' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.delsarte_d2_poly_nonpos' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.delsarte_fake_bound_refuted' depends on axioms: [propext, Quot.sound]

@@ -16,9 +16,9 @@ echo "=== [1/4] Syncing refinery sources & proofs to spark:$REMOTE_DIR ==="
 ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark \
   "mkdir -p '$REMOTE_DIR/src' '$REMOTE_DIR/proofs' '$REMOTE_DIR/build' '$REMOTE_DIR/evidence/refinery' '$REMOTE_DIR/scripts'"
 COPYFILE_DISABLE=1 tar --exclude='.git' --exclude='._*' --exclude='.DS_Store' -C "$ROOT" -cf - \
-  src/refinery_u512.om src/refinery_tracks.om src/refinery_main.om \
+  src/refinery_u512.om src/refinery_tracks.om src/refinery_millennium.om src/refinery_main.om \
   proofs/RefinerySeal.lean \
-  scripts/refinery_24x7.sh scripts/refinery_vfio_cutover.sh \
+  scripts/refinery_24x7.sh scripts/run_millennium_suite.sh scripts/refinery_vfio_cutover.sh \
   | ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark "tar -C '$REMOTE_DIR' -xf -"
 
 echo "=== [2/4] Compiling pure seeded-OM-2 omega-refinery with pinned omc ==="
@@ -30,7 +30,7 @@ ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark
   fi
   {
     printf 'om2\n'
-    cat '$REMOTE_DIR/src/refinery_u512.om' '$REMOTE_DIR/src/refinery_tracks.om' '$REMOTE_DIR/src/refinery_main.om'
+    cat '$REMOTE_DIR/src/refinery_u512.om' '$REMOTE_DIR/src/refinery_tracks.om' '$REMOTE_DIR/src/refinery_millennium.om' '$REMOTE_DIR/src/refinery_main.om'
   } | '$OMEGA_DIR/seed/out/omc' > '$REMOTE_DIR/build/omega-refinery.tmp'
   chmod 755 '$REMOTE_DIR/build/omega-refinery.tmp'
   mv -f '$REMOTE_DIR/build/omega-refinery.tmp' '$REMOTE_DIR/build/omega-refinery'
