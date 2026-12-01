@@ -29,3 +29,9 @@
 'RefinerySeal.lrat_bad_hint_refuted' does not depend on any axioms
 'RefinerySeal.delsarte_e8_and_leech24_kissing' depends on axioms: [propext, Quot.sound]
 'RefinerySeal.delsarte_e8_fake_239_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ns_2d_axisym_flux_conserves' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ns_2d_cyl_dirichlet_energy_nonneg' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.ns_2d_unweighted_radial_leak_refuted' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.lrat_3step_hint_chain_sound' does not depend on any axioms
+'RefinerySeal.mcsp_n5_parity5_lower_bound_and_witness' depends on axioms: [propext, Quot.sound]
+'RefinerySeal.mcsp_n5_parity5_3gate_refuted' depends on axioms: [propext, Quot.sound]

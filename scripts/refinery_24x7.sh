@@ -12,17 +12,26 @@ REMOTE_DIR="/home/drakestapleton/workspace/yang-gb10"
 OMEGA_DIR="/home/drakestapleton/canon/omega-mv"
 OMC_PIN="28fca13d44054e26f78c33d1753fd5c005d08e9144d95985c90bd75b60885072"
 
-echo "=== [1/4] Syncing refinery sources & proofs to spark:$REMOTE_DIR ==="
-ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark \
+if ssh -o ConnectTimeout=5 -o BatchMode=yes spark true >/dev/null 2>&1; then
+  SPARK_HOST="spark"
+elif ssh -o ConnectTimeout=5 -o BatchMode=yes drakestapleton@192.168.1.108 true >/dev/null 2>&1; then
+  SPARK_HOST="drakestapleton@192.168.1.108"
+else
+  echo "FAIL: unable to reach Spark via 'spark' or 'drakestapleton@192.168.1.108'" >&2
+  exit 1
+fi
+
+echo "=== [1/4] Syncing refinery sources & proofs to ${SPARK_HOST}:${REMOTE_DIR} ==="
+ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" \
   "mkdir -p '$REMOTE_DIR/src' '$REMOTE_DIR/proofs' '$REMOTE_DIR/build' '$REMOTE_DIR/evidence/refinery' '$REMOTE_DIR/scripts'"
 COPYFILE_DISABLE=1 tar --exclude='.git' --exclude='._*' --exclude='.DS_Store' -C "$ROOT" -cf - \
-  src/refinery_u512.om src/refinery_tracks.om src/refinery_millennium.om src/refinery_wave2.om src/refinery_main.om \
+  src/refinery_u512.om src/refinery_tracks.om src/refinery_millennium.om src/refinery_wave2.om src/refinery_wave3.om src/refinery_main.om \
   proofs/RefinerySeal.lean \
   scripts/refinery_24x7.sh scripts/run_millennium_suite.sh scripts/run_wave2_gb10_preflight.sh scripts/refinery_vfio_cutover.sh \
-  | ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark "tar -C '$REMOTE_DIR' -xf -"
+  | ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" "tar -C '$REMOTE_DIR' -xf -"
 
 echo "=== [2/4] Compiling pure seeded-OM-2 omega-refinery with pinned omc ==="
-ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark "set -eu
+ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" "set -eu
   got=\$(sha256sum '$OMEGA_DIR/seed/out/omc' | cut -d' ' -f1)
   if [ \"\$got\" != '$OMC_PIN' ]; then
     echo \"FAIL: omc sha256=\$got expected=$OMC_PIN\" >&2
@@ -30,7 +39,7 @@ ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark
   fi
   {
     printf 'om2\n'
-    cat '$REMOTE_DIR/src/refinery_u512.om' '$REMOTE_DIR/src/refinery_tracks.om' '$REMOTE_DIR/src/refinery_millennium.om' '$REMOTE_DIR/src/refinery_wave2.om' '$REMOTE_DIR/src/refinery_main.om'
+    cat '$REMOTE_DIR/src/refinery_u512.om' '$REMOTE_DIR/src/refinery_tracks.om' '$REMOTE_DIR/src/refinery_millennium.om' '$REMOTE_DIR/src/refinery_wave2.om' '$REMOTE_DIR/src/refinery_wave3.om' '$REMOTE_DIR/src/refinery_main.om'
   } | '$OMEGA_DIR/seed/out/omc' > '$REMOTE_DIR/build/omega-refinery.tmp'
   chmod 755 '$REMOTE_DIR/build/omega-refinery.tmp'
   mv -f '$REMOTE_DIR/build/omega-refinery.tmp' '$REMOTE_DIR/build/omega-refinery'
@@ -39,8 +48,8 @@ ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark
   file '$REMOTE_DIR/build/omega-refinery'
 "
 
-echo "=== [3/4] Running 4-track 512-bit selftest + Priority #1/#2 hunt (cores 2-19, nice 10) ==="
-ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark "set -eu
+echo "=== [3/4] Running 15-gate 512-bit selftest + Priority #1/#2 hunt (cores 2-19, nice 10) ==="
+ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" "set -eu
   taskset -c 2-19 nice -n 10 '$REMOTE_DIR/build/omega-refinery' selftest > '$REMOTE_DIR/evidence/refinery/selftest.tsv'
   cat '$REMOTE_DIR/evidence/refinery/selftest.tsv'
   echo '--- Priority #1 (4x4 rank<49) + Priority #2 (ML-KEM 3329) Hunt ---'
@@ -49,7 +58,7 @@ ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark
 "
 
 echo "=== [4/4] Sealing winners in Lean 4 (zero sorry, zero native_decide, standard axioms) ==="
-ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark "set -eu
+ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" "set -eu
   export PATH=\"\$HOME/.elan/bin:\$PATH\"
   taskset -c 2-19 nice -n 10 lean '$REMOTE_DIR/proofs/RefinerySeal.lean' > '$REMOTE_DIR/evidence/refinery/lean_seal.log' 2>&1
   cat '$REMOTE_DIR/evidence/refinery/lean_seal.log'
@@ -62,7 +71,7 @@ ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark
 
 if [ "$MODE" = "daemon" ]; then
   echo "=== Launching 24/7 Refinery daemon loop on spark-b87b (cores 2-19, nice 10) ==="
-  ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark "set -eu
+  ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" "set -eu
     cat > '$REMOTE_DIR/scripts/refinery_loop_remote.sh' << 'EOF'
 #!/bin/sh
 set -eu

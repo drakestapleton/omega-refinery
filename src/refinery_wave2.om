@@ -1234,18 +1234,18 @@ fn build_wave2_capsule to void
   w2_cap_put32 ulong 8 ulong 31
   w2_cap_put32 ulong 12 ulong 1023
   l_none = w2_pack_lean ulong 0 ulong 0 ulong 0 ulong 1
-  l_full = w2_pack_lean ulong 31 ulong 0 ulong 0 ulong 1
+  l_full = w2_pack_lean ulong 37 ulong 0 ulong 0 ulong 1
   h = W2_GENESIS
-  h = w2_write_stage ulong 0 h (w2_pack_met ulong 13 ulong 0 ulong 0 ulong 1) l_none
-  h = w2_write_stage ulong 1 h (w2_pack_met ulong 13 ulong 13 ulong 0 ulong 3) l_none
-  h = w2_write_stage ulong 2 h (w2_pack_met ulong 13 ulong 13 ulong 0 ulong 7) l_none
-  h = w2_write_stage ulong 3 h (w2_pack_met ulong 13 ulong 13 ulong 0 ulong 15) l_none
-  h = w2_write_stage ulong 4 h (w2_pack_met ulong 13 ulong 13 ulong 0 ulong 31) l_none
-  h = w2_write_stage ulong 5 h (w2_pack_met ulong 13 ulong 13 ulong 0 ulong 63) l_none
-  h = w2_write_stage ulong 6 h (w2_pack_met ulong 13 ulong 13 ulong 13 ulong 127) l_none
-  h = w2_write_stage ulong 7 h (w2_pack_met ulong 13 ulong 13 ulong 13 ulong 255) l_none
-  h = w2_write_stage ulong 8 h (w2_pack_met ulong 13 ulong 13 ulong 13 ulong 511) l_full
-  h = w2_write_stage ulong 9 h (w2_pack_met ulong 13 ulong 13 ulong 13 ulong 1023) l_full
+  h = w2_write_stage ulong 0 h (w2_pack_met ulong 15 ulong 0 ulong 0 ulong 1) l_none
+  h = w2_write_stage ulong 1 h (w2_pack_met ulong 15 ulong 15 ulong 0 ulong 3) l_none
+  h = w2_write_stage ulong 2 h (w2_pack_met ulong 15 ulong 15 ulong 0 ulong 7) l_none
+  h = w2_write_stage ulong 3 h (w2_pack_met ulong 15 ulong 15 ulong 0 ulong 15) l_none
+  h = w2_write_stage ulong 4 h (w2_pack_met ulong 15 ulong 15 ulong 0 ulong 31) l_none
+  h = w2_write_stage ulong 5 h (w2_pack_met ulong 15 ulong 15 ulong 0 ulong 63) l_none
+  h = w2_write_stage ulong 6 h (w2_pack_met ulong 15 ulong 15 ulong 15 ulong 127) l_none
+  h = w2_write_stage ulong 7 h (w2_pack_met ulong 15 ulong 15 ulong 15 ulong 255) l_none
+  h = w2_write_stage ulong 8 h (w2_pack_met ulong 15 ulong 15 ulong 15 ulong 511) l_full
+  h = w2_write_stage ulong 9 h (w2_pack_met ulong 15 ulong 15 ulong 15 ulong 1023) l_full
   x0 = ulong 1
   p1 = get g_cap_prb 0
   for s ulong W2_STAGES
@@ -1418,7 +1418,7 @@ fn verify_wave2_capsule_gates to int
   end
   note NC3: zero redteam negative controls at S6 -> rc=63
   w2_cap_restore
-  w2_cap_put64 (add off6 ulong 24) (w2_pack_met ulong 13 ulong 13 ulong 0 ulong 127)
+  w2_cap_put64 (add off6 ulong 24) (w2_pack_met ulong 15 ulong 15 ulong 0 ulong 127)
   w2_cap_rechain ulong 6
   if ne verify_wave2_capsule ulong 63
     fails = add fails int 1
@@ -1426,7 +1426,7 @@ fn verify_wave2_capsule_gates to int
   note NC4: Lean sorry=1 at S8 -> rc=64
   w2_cap_restore
   off8 = add W2_HDR_LEN (mul ulong 8 W2_FRM_LEN)
-  w2_cap_put64 (add off8 ulong 48) (w2_pack_lean ulong 31 ulong 1 ulong 0 ulong 1)
+  w2_cap_put64 (add off8 ulong 48) (w2_pack_lean ulong 37 ulong 1 ulong 0 ulong 1)
   w2_cap_rechain ulong 8
   if ne verify_wave2_capsule ulong 64
     fails = add fails int 1

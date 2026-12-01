@@ -1,10 +1,19 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-# Read-only DGX Spark GB10 hardware preflight for Wave 2 Rung 2A (32^4 384-config tomography).
+# Read-only DGX Spark GB10 hardware preflight for Wave 2/3 (32^4 384-config tomography).
 # NEVER touches /dev/vfio/20, NEVER kills active VFIO processes, NEVER touches UEFI NVRAM/SPI flash.
 set -eu
 
-ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 spark '
+if ssh -o ConnectTimeout=5 -o BatchMode=yes spark true >/dev/null 2>&1; then
+  SPARK_HOST="spark"
+elif ssh -o ConnectTimeout=5 -o BatchMode=yes drakestapleton@192.168.1.108 true >/dev/null 2>&1; then
+  SPARK_HOST="drakestapleton@192.168.1.108"
+else
+  echo "FAIL: unable to reach Spark via 'spark' or 'drakestapleton@192.168.1.108'" >&2
+  exit 1
+fi
+
+ssh -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "$SPARK_HOST" '
   efivars_ro="no"
   if mount | grep -E "/sys/firmware/efi/efivars .*\bro\b" >/dev/null 2>&1; then
     efivars_ro="yes"

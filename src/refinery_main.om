@@ -41,16 +41,22 @@ text t_t11p "TRACK11_PNP_LRAT_MCSP\tPOS_PHP54_B2_3000"
 text t_t11n "TRACK11_PNP_LRAT_MCSP\tNEG_BAD_HINT_GATE2"
 text t_t12p "TRACK12_GEO_HIGHD\tPOS_D3_D4_E8_LEECH24"
 text t_t12n "TRACK12_GEO_HIGHD\tNEG_FAKE_E8_239"
+text t_t13p "TRACK13_NS_2D_AXISYM\tPOS_RZ_CYL_POISSON64"
+text t_t13n "TRACK13_NS_2D_AXISYM\tNEG_UNWEIGHTED_PERTURB"
+text t_t14p "TRACK14_PNP_PHP65_MCSP5\tPOS_LRAT206_B2_N5"
+text t_t14n "TRACK14_PNP_PHP65_MCSP5\tNEG_BAD_HINT_N5_G3"
 text t_sp "\tPASS\t"
 text t_sf "\tFAIL\t"
 text t_sr "\tREJECTED\t"
 text t_sm "\tFAIL_MISSED\t"
-text t_gate_ok "REFINERY_SELFTEST\tSUMMARY\tALL_PASS\t13\t13\n"
+text t_gate_ok "REFINERY_SELFTEST\tSUMMARY\tALL_PASS\t15\t15\n"
 text t_gate_bad "REFINERY_SELFTEST\tSUMMARY\tFAIL\t"
 text t_mil_ok "MILLENNIUM_SWEEP\tTRACK5_TO_8\tPASS\t"
 text t_mil_bad "MILLENNIUM_SWEEP\tTRACK5_TO_8\tFAIL\t"
 text t_w2_ok "WAVE2_COLLIDER\tTRACK9_TO_12_OMSC01\tPASS\t"
 text t_w2_bad "WAVE2_COLLIDER\tTRACK9_TO_12_OMSC01\tFAIL\t"
+text t_w3_ok "WAVE3_COLLIDER\tTRACK13_TO_14_OMSC01\tPASS\t"
+text t_w3_bad "WAVE3_COLLIDER\tTRACK13_TO_14_OMSC01\tFAIL\t"
 text t_cap_ok "OMSC01_CAPSULE\tSEALED_672B\tPASS\t0x"
 text t_cap_mid "\t0x"
 text t_hunt_row "HUNT_4X4_FLIP\tROUND_SUMMARY\tEXACT_4096\t"
@@ -189,6 +195,25 @@ fn is_wave2_mode to int
   note "wave2" = 119, 97, 118, 101, 50
   if and (eq (get buf 0) uchar 119) (eq (get buf 1) uchar 97)
     if and (eq (get buf 2) uchar 118) (eq (get buf 4) uchar 50)
+      ret 1
+    end
+  end
+  ret 0
+end
+
+fn is_wave3_mode to int
+  ac = argcnt
+  if lt ac long 2
+    ret 0
+  end
+  buf = new uchar 16 uchar 0
+  n = argread ulong 1 buf ulong 0 ulong 16
+  if ne n long 5
+    ret 0
+  end
+  note "wave3" = 119, 97, 118, 101, 51
+  if and (eq (get buf 0) uchar 119) (eq (get buf 1) uchar 97)
+    if and (eq (get buf 2) uchar 118) (eq (get buf 4) uchar 51)
       ret 1
     end
   end
@@ -390,6 +415,52 @@ fn run_selftest_wave2 to int
   ret bad
 end
 
+fn run_selftest_wave3 to int
+  bad = int 0
+  note Track 13 (EXP-NS-3B): 2D Axisymmetric (r,z) cylindrical swirl-vorticity mesh & discrete Poisson residual
+  f13p = verify_ns_2d_axisym int 1
+  write_all int 1 view t_t13p (len t_t13p)
+  if eq f13p int 0
+    write_all int 1 view t_sp (len t_sp)
+  else
+    write_all int 1 view t_sf (len t_sf)
+    bad = add bad int 1
+  end
+  print_pair ulong 64 (ulong f13p)
+
+  f13n = verify_ns_2d_axisym int 0
+  write_all int 1 view t_t13n (len t_t13n)
+  if gt f13n int 0
+    write_all int 1 view t_sr (len t_sr)
+  else
+    write_all int 1 view t_sm (len t_sm)
+    bad = add bad int 1
+  end
+  print_pair ulong 64 (ulong f13n)
+
+  note Track 14 (EXP-PNP-3C): Linear-time PHP(6,5) LRAT verifier (206 derived clauses) + n=5 B_2 3-gate MCSP collider
+  f14p = verify_pnp_php65_mcsp5 int 1
+  write_all int 1 view t_t14p (len t_t14p)
+  if eq f14p int 0
+    write_all int 1 view t_sp (len t_sp)
+  else
+    write_all int 1 view t_sf (len t_sf)
+    bad = add bad int 1
+  end
+  print_pair (ulong (get g_p65_htot 0)) (ulong f14p)
+
+  f14n = verify_pnp_php65_mcsp5 int 0
+  write_all int 1 view t_t14n (len t_t14n)
+  if gt f14n int 0
+    write_all int 1 view t_sr (len t_sr)
+  else
+    write_all int 1 view t_sm (len t_sm)
+    bad = add bad int 1
+  end
+  print_pair (ulong (get g_p65_htot 0)) (ulong f14n)
+  ret bad
+end
+
 fn run_selftest to int
   bad = int 0
   write_all int 1 view t_hdr (len t_hdr)
@@ -496,6 +567,7 @@ fn run_selftest to int
 
   bad = add bad run_selftest_millennium
   bad = add bad run_selftest_wave2
+  bad = add bad run_selftest_wave3
 
   if eq bad int 0
     write_all int 1 view t_gate_ok (len t_gate_ok)
@@ -599,6 +671,29 @@ fn run_wave2 rounds ulong to int
   ret 2
 end
 
+fn run_wave3 rounds ulong to int
+  t0 = monons
+  rc_self = run_selftest
+  if ne rc_self int 0
+    ret rc_self
+  end
+  cert_cnt = sweep_wave3_collider rounds
+  dt_ns = ulong (sub monons t0)
+  if gt cert_cnt ulong 0
+    write_all int 1 view t_w3_ok (len t_w3_ok)
+    print_pair cert_cnt dt_ns
+    write_all int 1 view t_cap_ok (len t_cap_ok)
+    print_hex64 (w2_cap_get64 ulong 16)
+    write_all int 1 view t_cap_mid (len t_cap_mid)
+    print_hex64 (w2_cap_get64 ulong 24)
+    write_all int 1 view t_nl (len t_nl)
+    ret 0
+  end
+  write_all int 1 view t_w3_bad (len t_w3_bad)
+  print_pair cert_cnt dt_ns
+  ret 2
+end
+
 fn run_caps to int
   if ne verify_wave2_capsule_gates int 0
     ret 61
@@ -622,6 +717,10 @@ end
 fn main to int
   if eq is_caps_mode int 1
     ret run_caps
+  end
+  if eq is_wave3_mode int 1
+    rds = parse_u64_arg ulong 2 ulong 50000
+    ret run_wave3 rds
   end
   if eq is_wave2_mode int 1
     rds = parse_u64_arg ulong 2 ulong 50000
