@@ -80,4 +80,4 @@ shasum -a 256 -c docs/evidence/SHA256SUMS.txt
 
 ## License
 
-Licensed under **Apache-2.0 WITH LLVM-exception** (`LICENSE`), with trademark notice in `NOTICE`.
+Licensed under the **[MIT License](LICENSE)**, with trademark notice in `NOTICE`.

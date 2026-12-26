@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # 1-Command Runner for the 14-Track Pure Seeded OM-2 Millennium & Frontier Math Collider (v0.4.0, zero Wolfram)
 # Usage:
 #   sh scripts/run_millennium_suite.sh local [rounds]   # Native Apple Silicon Mach-O (MacBook) + OMSC01 capsule

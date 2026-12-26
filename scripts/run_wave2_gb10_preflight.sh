@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# SPDX-License-Identifier: MIT
 # Read-only DGX Spark GB10 hardware preflight for Wave 2/3 (32^4 384-config tomography).
 # NEVER touches /dev/vfio/20, NEVER kills active VFIO processes, NEVER touches UEFI NVRAM/SPI flash.
 set -eu

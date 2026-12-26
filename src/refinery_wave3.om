@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Pure seeded OM-2 Wave 3 Millennium & Frontier Math Collider (Tracks 13-14)
 note 100% Pure Seeded OM-2 (zero Wolfram, zero C, zero gcc, zero libc, zero Python, zero floats).
 note   Track 13 (EXP-NS-3B):  2D Axisymmetric (r, z) Cylindrical Swirl-Vorticity Mesh & Exact Poisson Residual

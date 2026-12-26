@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+note SPDX-License-Identifier: MIT
 note Pure seeded OM-2 Wave 2 Millennium & Frontier Math Collider (Tracks 9-12) + OMSC01 672-Byte Capsule Sealer
 note 100% Pure Seeded OM-2 (zero Wolfram, zero C, zero gcc, zero libc, zero Python, zero floats).
 note   Track 9  (EXP-YM-2A):  Yang-Mills 32^4 5-Operator S^3 Tomography -> Multi-D Outward-Rounded Interval RG Landing

@@ -1,4 +1,4 @@
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note Pure seeded OM-2 Omegese Wire Bridge for omega-refinery -> Omega Droids Science Council.
 note Emits and verifies non-English 24-byte OMKP v2 binary wire frames + T-002 Trinary wake lines.
 note Droid role bitmask:
