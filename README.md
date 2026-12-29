@@ -47,7 +47,7 @@ Think of `omega-refinery` as an **automated gold refinery and math collider for 
 ## Verify & Run Experiments Today (1 Command)
 
 ```sh
-# Clone from GitHub mirror (or Interplane canonical store spark:git/omega-refinery.git):
+# Clone from GitHub:
 git clone https://github.com/drakestapleton/omega-refinery.git
 cd omega-refinery
 
